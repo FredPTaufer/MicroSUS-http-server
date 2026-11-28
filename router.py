@@ -53,15 +53,6 @@ def _casar(padrao, caminho):
 
 def rotear(req):
     """Recebe a Requisicao e devolve os bytes da resposta HTTP."""
-    # Autenticacao (Bonus 2): todo POST, exceto /login, exige uma chave valida
-    # no header Authorization. Roda ANTES do roteamento.
-    if req.metodo == "POST" and req.caminho.strip("/") != "login":
-        chave = auth.extrair_chave(req.headers)
-        if not auth.chave_valida(chave):
-            motivo = ("Header Authorization ausente. Faca POST /login para obter a chave"
-                      if not chave else "Chave de sessao invalida")
-            return resposta_json(401, {"erro": motivo}, {"WWW-Authenticate": "Bearer"})
-
     metodos_permitidos = []
 
     for metodo, padrao, handler in ROTAS:
@@ -69,6 +60,15 @@ def rotear(req):
         if params is None:
             continue                       # caminho diferente: tenta a proxima
         if metodo == req.metodo:
+            # Autenticacao (Bonus 2): todo POST, exceto /login, exige uma chave
+            # valida no header Authorization. So roda depois de confirmar que a
+            # rota e o metodo existem, para nao mascarar 404/405 com 401.
+            if req.metodo == "POST" and req.caminho.strip("/") != "login":
+                chave = auth.extrair_chave(req.headers)
+                if not auth.chave_valida(chave):
+                    motivo = ("Header Authorization ausente. Faca POST /login para obter a chave"
+                              if not chave else "Chave de sessao invalida")
+                    return resposta_json(401, {"erro": motivo}, {"WWW-Authenticate": "Bearer"})
             try:
                 return handler(req, params)
             except handlers.ErroRequisicao as erro:

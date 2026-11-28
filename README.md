@@ -22,9 +22,12 @@ Abra o arquivo `demo.http` no VS Code com a extensão **REST Client** instalada 
 bloco diz o que esperar. As rotas `GET` também podem ser abertas direto no navegador
 (por exemplo, `http://localhost:8080/fila`).
 
+O `demo.http` tem dois roteiros: o principal e o **Roteiro B** (no final), que prova a ordem
+da fila. Reinicie o servidor antes de rodar o Roteiro B, pois ele espera a memória limpa.
+
 Também funciona com Postman, Insomnia ou `curl`.
 
-## ⚠ Autenticação (bônus): faça o login antes dos POST
+## Autenticação (bônus): faça o login antes dos POST
 
 Todo `POST`, exceto `/login`, exige o header `Authorization` com a chave devolvida pelo login.
 Sem ele, o servidor responde `401 Unauthorized`.
@@ -60,7 +63,7 @@ main.py            ponto de entrada
 server.py          socket TCP, accept, uma thread por conexão (bônus multithread)
 http_parser.py     bytes -> Requisicao (request line, headers, Content-Length, body)
 http_response.py   monta respostas HTTP (status line, headers, body)
-router.py          autenticação + (método, caminho) -> handler; 401/404/405/409/500
+router.py          (método, caminho) -> handler; autenticação nos POST; 401/404/405/409/500
 handlers.py        as rotas (validação e resposta)
 models.py          Paciente e máquina de estados
 repository.py      armazenamento em memória (dict) + fila de prioridade (heapq)

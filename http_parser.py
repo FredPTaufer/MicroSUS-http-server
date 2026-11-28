@@ -46,12 +46,12 @@ def _ler_ate_fim_dos_headers(conexao):
     """
     buffer = b""
     while FIM_HEADERS not in buffer:
-        if len(buffer) > MAX_HEADERS:
-            raise RequisicaoInvalida("Headers grandes demais")
         pedaco = conexao.recv(4096)
         if not pedaco:  # cliente fechou a conexao antes de terminar
             raise RequisicaoInvalida("Conexao encerrada antes do fim dos headers")
         buffer += pedaco
+        if len(buffer) > MAX_HEADERS:
+            raise RequisicaoInvalida("Headers grandes demais")
 
     cabecalho, _, resto = buffer.partition(FIM_HEADERS)
     return cabecalho, resto

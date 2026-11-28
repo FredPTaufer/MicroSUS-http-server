@@ -49,6 +49,10 @@ def atender_cliente(conexao, endereco):
             req = ler_requisicao(conexao)
         except socket.timeout:
             log(f"[{nome}] {origem} - cliente nao enviou nada (timeout). Descartando.")
+            try:
+                conexao.sendall(resposta_erro(400, "Timeout lendo a requisicao"))
+            except OSError:
+                pass
             return
         except RequisicaoInvalida as erro:
             log(f"[{nome}] {origem} - requisicao invalida: {erro}")

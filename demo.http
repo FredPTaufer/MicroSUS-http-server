@@ -106,6 +106,22 @@ Content-Type: application/json
 {"nome": "Maria", "sintoma": "dor", "prioridade": "azul"}
 
 
+### [D6b] ERRO: campo obrigatorio faltando (sem "sintoma") | esperado: 400 "Campo obrigatorio ausente: sintoma"
+POST {{host}}/pacientes
+Authorization: {{token}}
+Content-Type: application/json
+
+{"nome": "Sem Sintoma", "prioridade": "verde"}
+
+
+### [D6c] ERRO: tipo errado (nome numerico) | esperado: 400 "Campo 'nome' deve ser texto (string)"
+POST {{host}}/pacientes
+Authorization: {{token}}
+Content-Type: application/json
+
+{"nome": 123, "sintoma": "dor", "prioridade": "verde"}
+
+
 ### [D7] FILA ordenada (abra no navegador) | esperado: 200 HTML, ordem: Maria, João, Ana, Pedro
 GET {{host}}/fila
 
@@ -195,3 +211,101 @@ Authorization: {{token}}
 
 ### [F5] Metodo nao permitido: DELETE em /pacientes/1 | esperado: 405, header Allow: GET
 DELETE {{host}}/pacientes/1
+
+
+# ===========================================================================
+#  ROTEIRO B - FIFO, prioridade e fila vazia
+# ===========================================================================
+#  IMPORTANTE: execute este roteiro com o SERVIDOR REINICIADO (memoria limpa).
+#  Ele comeca do zero e espera que os ids gerados sejam 1..5. Se rodar depois
+#  do roteiro principal sem reiniciar, os ids e a fila serao outros.
+# ===========================================================================
+
+### [G1] Login do roteiro B | esperado: 200 com {"chave": "..."}
+# @name loginB
+POST {{host}}/login
+Content-Type: application/json
+
+{"usuario": "admin", "senha": "admin123"}
+
+###
+@tokenB = {{loginB.response.body.$.chave}}
+
+
+### [G2] Fila vazia: chamar sem ninguem | esperado: 404
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G3] Cadastrar verde1 -> id 1 | esperado: 201
+POST {{host}}/pacientes
+Authorization: {{tokenB}}
+Content-Type: application/json
+
+{"nome": "verde1", "sintoma": "s", "prioridade": "verde"}
+
+
+### [G4] Cadastrar amarelo1 -> id 2 | esperado: 201
+POST {{host}}/pacientes
+Authorization: {{tokenB}}
+Content-Type: application/json
+
+{"nome": "amarelo1", "sintoma": "s", "prioridade": "amarelo"}
+
+
+### [G5] Cadastrar vermelho1 -> id 3 | esperado: 201
+POST {{host}}/pacientes
+Authorization: {{tokenB}}
+Content-Type: application/json
+
+{"nome": "vermelho1", "sintoma": "s", "prioridade": "vermelho"}
+
+
+### [G6] Cadastrar vermelho2 -> id 4 | esperado: 201
+POST {{host}}/pacientes
+Authorization: {{tokenB}}
+Content-Type: application/json
+
+{"nome": "vermelho2", "sintoma": "s", "prioridade": "vermelho"}
+
+
+### [G7] Cadastrar amarelo2 -> id 5 | esperado: 201
+POST {{host}}/pacientes
+Authorization: {{tokenB}}
+Content-Type: application/json
+
+{"nome": "amarelo2", "sintoma": "s", "prioridade": "amarelo"}
+
+
+### [G8] Fila ordenada | esperado: vermelho1, vermelho2, amarelo1, amarelo2, verde1
+GET {{host}}/fila
+
+
+### [G9] Chamar 1 | esperado: vermelho1 (id 3)
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G10] Chamar 2 | esperado: vermelho2 (id 4)
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G11] Chamar 3 | esperado: amarelo1 (id 2)
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G12] Chamar 4 | esperado: amarelo2 (id 5)
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G13] Chamar 5 | esperado: verde1 (id 1)
+POST {{host}}/chamar
+Authorization: {{tokenB}}
+
+
+### [G14] Chamar 6 | esperado: 404 fila vazia
+POST {{host}}/chamar
+Authorization: {{tokenB}}
