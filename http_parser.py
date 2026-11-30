@@ -1,5 +1,5 @@
 """
-http_parser.py - Etapa 3: transforma bytes do socket em uma Requisicao.
+Transforma bytes do socket em uma Requisicao.
 
 Formato de uma requisicao HTTP/1.1:
 
@@ -17,7 +17,7 @@ VERSOES_ACEITAS = ("HTTP/1.1", "HTTP/1.0")
 
 
 class RequisicaoInvalida(Exception):
-    """Requisicao malformada. Na Etapa 4/5 sera respondida com 400."""
+    """Requisicao malformada. O roteador responde 400."""
 
 
 class Requisicao:
@@ -68,7 +68,6 @@ def _parsear_request_line(linha):
     if versao not in VERSOES_ACEITAS:
         raise RequisicaoInvalida(f"Versao HTTP nao suportada: {versao!r}")
 
-    # Descarta a query string (?a=1) e o fragmento: nao usamos neste trabalho.
     caminho = alvo.split("?", 1)[0]
     return metodo.upper(), caminho, versao
 
@@ -79,7 +78,7 @@ def _parsear_headers(linhas):
         nome, separador, valor = linha.partition(":")
         if not separador or not nome.strip():
             raise RequisicaoInvalida(f"Header invalido: {linha!r}")
-        # Nomes de header nao diferenciam maiusculas/minusculas (RFC 7230):
+        # Nomes de header nao diferenciam maiusculas/minusculas
         # guardamos em minusculo para buscar sempre do mesmo jeito.
         headers[nome.strip().lower()] = valor.strip()
     return headers

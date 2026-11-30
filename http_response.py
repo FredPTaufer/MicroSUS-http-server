@@ -1,5 +1,5 @@
 """
-http_response.py - Etapa 4: monta respostas HTTP/1.1 como bytes.
+Monta respostas HTTP/1.1 como bytes.
 
 Formato de uma resposta HTTP/1.1:
 
@@ -33,7 +33,7 @@ def montar_resposta(status, corpo, content_type, headers_extras=None):
     """Funcao base: recebe o status, o corpo (str ou bytes) e o Content-Type
     e devolve a resposta HTTP completa, em bytes, pronta para sendall()."""
     # O corpo vira bytes ANTES de medir: Content-Length conta BYTES.
-    # (Ex.: "João" tem 4 caracteres, mas 5 bytes em UTF-8.)
+    # (Ex: "João" tem 4 caracteres, mas 5 bytes em UTF-8.)
     if isinstance(corpo, str):
         corpo = corpo.encode("utf-8")
 

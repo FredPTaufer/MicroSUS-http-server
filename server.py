@@ -1,5 +1,5 @@
 """
-server.py - Camada de rede do MicroSUS (multithread - Bonus 1).
+Camada de rede do MicroSUS (multithread - Bonus 1).
 
 Responsabilidade: criar o socket TCP, escutar uma porta, aceitar conexoes
 e atender CADA conexao em sua propria thread.
@@ -7,7 +7,7 @@ e atender CADA conexao em sua propria thread.
   Thread principal : so faz accept() em loop e dispara uma thread por cliente.
   Thread do cliente: le a requisicao, processa, responde e fecha a conexao.
 
-Dois locks (travas) evitam problemas de concorrencia:
+Dois locks evitam problemas de concorrencia:
   _trava_dados : garante que so UMA requisicao por vez mexe nos pacientes e na
                  fila (secao critica). Sem ela, duas threads poderiam, por
                  exemplo, chamar o MESMO paciente ou gerar o MESMO id.
@@ -43,7 +43,7 @@ def atender_cliente(conexao, endereco):
         # isso) ocupa so a propria thread, nao trava os outros clientes.
         conexao.settimeout(TIMEOUT_CLIENTE)
 
-        # 1) Le e interpreta a requisicao (ver http_parser.py). Esta parte e
+        # 1) Le e interpreta a requisicao (http_parser.py). Esta parte e
         #    E/S de rede (pode demorar): fica FORA do lock, em paralelo.
         try:
             req = ler_requisicao(conexao)
@@ -61,7 +61,7 @@ def atender_cliente(conexao, endereco):
             except OSError:
                 pass
             return
-        except OSError as erro:                  # ex.: conexao resetada pelo cliente
+        except OSError as erro:
             log(f"[{nome}] {origem} - erro de conexao: {erro}")
             return
 
@@ -79,7 +79,7 @@ def atender_cliente(conexao, endereco):
             return
 
         status = resposta.split(b"\r\n", 1)[0].decode("latin-1")
-        # Nao despeja a chave de sessao inteira no log: mostra so o comeco.
+        
         headers_log = dict(req.headers)
         if "authorization" in headers_log:
             headers_log["authorization"] = headers_log["authorization"][:12] + "***"
@@ -115,7 +115,7 @@ def iniciar_servidor(host=HOST, porta=PORTA):
         while True:
             try:
                 # 4) accept(): espera um cliente conectar. Devolve um NOVO
-                #    socket (conexao) exclusivo desse cliente + o endereco dele.
+                #    socket exclusivo desse cliente + o endereco dele.
                 conexao, endereco = servidor.accept()
             except socket.timeout:
                 continue

@@ -1,8 +1,5 @@
 # Roteiro de apresentação — MicroSUS
 
-> Meta: cobrir em ~10 minutos os 5 critérios técnicos + os 2 bônus.
-> Regra de ouro: **cada passo termina com uma frase técnica**. Metade da nota é fala, não código.
-
 ---
 
 ## 0. Antes de começar (2 min antes)
@@ -203,43 +200,42 @@ Enquanto ela existe, rode qualquer `Req` no terminal 1: **responde na hora**.
 
 # Perguntas prováveis → resposta de 1 frase
 
-| Pergunta | Resposta |
-|---|---|
-| "Por que não Flask?" | O enunciado exige parser HTTP manual sobre socket: `socket → bind → listen → accept` em `server.py`. |
-| "Como sabe onde acaba o header?" | Procura a sequência `\r\n\r\n` no buffer acumulado. |
-| "Como lê o body?" | Lê **exatamente `Content-Length` bytes** — não usa readLine. |
-| "E se não vier `Content-Length`?" | Body vazio (`content_length = 0`). |
-| "`Content-Length` conta o quê?" | Bytes, não caracteres — "João" = 5 bytes. |
-| "Por que 409 e não 400?" | 400 é dado inválido; 409 é conflito com o estado atual do recurso. |
-| "Como impede quebrar a máquina?" | Transições dentro de `Paciente`; handlers só chamam `chamar()`/`finalizar()`. |
-| "Como a fila mantém FIFO?" | Tupla `(peso, id)` no heap: menor id = chegou antes. |
-| "Por que `Connection: close`?" | Simplificação: uma requisição por conexão, sem keep-alive. |
-| "Dois clientes chamando juntos?" | O lock `_trava_dados` serializa: um leva o paciente, o outro o seguinte. |
-| "Reiniciar perde tudo?" | Sim — estado e chaves só em memória (permitido pelo enunciado). |
+| Pergunta                                        | Resposta                                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| "Como sabe onde acaba o header?"                | Procura a sequência `\r\n\r\n` no buffer acumulado.                                                            |
+| "Como lê o body?"                              | Lê **exatamente `Content-Length` bytes** — não usa readLine.                                           |
+| "E se não vier `Content-Length`?"            | Body vazio (`content_length = 0`).                                                                              |
+| "`Content-Length` conta o quê?"              | Bytes, não caracteres — "João" = 5 bytes.                                                                      |
+| "Por que 409 e não 400?"                       | 400 é dado inválido; 409 é conflito com o estado atual do recurso.                                             |
+| "Como impede quebrar a máquina?"               | Transições dentro de `Paciente`; handlers só chamam `chamar()`/`finalizar()`.                            |
+| "Como a fila mantém FIFO?"                     | Tupla `(peso, id)` no heap: menor id = chegou antes.                                                            |
+| "Por que `Connection: close`?"                | Simplificação: uma requisição por conexão, sem keep-alive.                                                   |
+| "Dois clientes chamando juntos?"                | O lock `_trava_dados` serializa: um leva o paciente, o outro o seguinte.                                        |
+| "Reiniciar perde tudo?"                         | Sim — estado e chaves só em memória (permitido pelo enunciado).                                                |
 | "Chamar quem já está EM_ATENDIMENTO dá 409?" | A transição existe em `Paciente.chamar()`, mas `/chamar` não recebe id, então pela API é inalcançável. |
-| "Por que a ordem das checagens no finalizar?" | 404 (existe?) → 409 (estado?) → 400 (body?), para não responder "JSON inválido" a quem nem poderia finalizar. |
+| "Por que a ordem das checagens no finalizar?"   | 404 (existe?) → 409 (estado?) → 400 (body?), para não responder "JSON inválido" a quem nem poderia finalizar. |
 
 ---
 
 # Plano B
 
-| Problema | Solução |
-|---|---|
-| Porta ocupada | `python main.py 9000` e `$h = "http://127.0.0.1:9000"` |
-| Primeira requisição lenta (~2 s) | Use `127.0.0.1` em vez de `localhost` (IPv6) |
+| Problema                                            | Solução                                                                                                  |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Porta ocupada                                       | `python main.py 9000` e `$h = "http://127.0.0.1:9000"`                                                 |
+| Primeira requisição lenta (~2 s)                  | Use `127.0.0.1` em vez de `localhost` (IPv6)                                                           |
 | **`curl.exe` com JSON dá "JSON invalido"** | No PowerShell 5 as aspas do JSON são comidas ao chamar `.exe`. **Use `Req` ou o `demo.http`** |
-| 401 em tudo | Reiniciou o servidor? Refaça o login (redefine `$auth`) |
-| `Invoke-WebRequest` dá erro de parser | Falta `-UseBasicParsing` (já está no helper) |
-| Erro sem corpo no catch | Use `$_.ErrorDetails.Message` (já está no helper) |
-| Navegador mostra texto cru | Confira `Content-Type: text/html` na resposta |
+| 401 em tudo                                         | Reiniciou o servidor? Refaça o login (redefine `$auth`)                                                 |
+| `Invoke-WebRequest` dá erro de parser            | Falta `-UseBasicParsing` (já está no helper)                                                           |
+| Erro sem corpo no catch                             | Use `$_.ErrorDetails.Message` (já está no helper)                                                      |
+| Navegador mostra texto cru                          | Confira `Content-Type: text/html` na resposta                                                            |
 
 ### Se preferir o `demo.http` (REST Client do VS Code)
 
-| Bloco | Mostra |
-|---|---|
-| B1, B2 | sistema vazio (estatísticas + fila) |
-| C1–C4 | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
-| D1–D9 | 4 cadastros, erros 400, fila ordenada, consulta, 404 |
-| E1–E9 | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal |
-| F1–F5 | estatísticas, 404, 405 (três casos) |
-| G1–G14 | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes) |
+| Bloco   | Mostra                                                                          |
+| ------- | ------------------------------------------------------------------------------- |
+| B1, B2  | sistema vazio (estatísticas + fila)                                            |
+| C1–C4  | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
+| D1–D9  | 4 cadastros, erros 400, fila ordenada, consulta, 404                            |
+| E1–E9  | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal   |
+| F1–F5  | estatísticas, 404, 405 (três casos)                                           |
+| G1–G14 | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes)      |

@@ -3,6 +3,7 @@
 **Em uma frase:** valida login e emite/verifica chaves de sessão guardadas em memória.
 
 ## Fluxo
+
 1. `POST /login` com `{"usuario", "senha"}`.
 2. Credenciais conferem → gera chave aleatória e devolve `{"chave": ...}`.
 3. O cliente manda essa chave em `Authorization` em todo POST (menos `/login`).
@@ -30,6 +31,7 @@ def credenciais_validas(usuario, senha):
 ```
 
 **Explicação:**
+
 - `compare_digest` leva o mesmo tempo independentemente de onde diferem → evita **timing attack**.
 - Exige `bytes` quando há caracteres não-ASCII, por isso o `.encode("utf-8")`.
 - Os dois testes rodam sempre (sem curto-circuito), mantendo o tempo constante.
@@ -67,8 +69,6 @@ def chave_valida(chave):
 
 **Explicação:** chave vazia nunca é válida; senão, basta estar no set.
 
-## Concorrência
-Este módulo só é usado dentro do router, que já roda sob o lock do `server.py` — por isso o `set` **não precisa de lock próprio**.
-
 ## Para decorar
+
 **Login gera chave aleatória; o resto exige essa chave.** Comparação segura com `compare_digest`.

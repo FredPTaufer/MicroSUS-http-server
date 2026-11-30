@@ -1,15 +1,15 @@
 """
-router.py - Etapa 5: (metodo + caminho) -> handler.
+Metodo + Caminho -> handler.
 
 Regras (em ordem):
-  - POST (exceto /login) sem chave valida -> 401 Unauthorized   (bonus: autenticacao)
-  - caminho existe e metodo permitido  -> executa o handler
-  - caminho existe, metodo NAO permitido -> 405 Method Not Allowed (+ header Allow)
-  - caminho nao existe                  -> 404 Not Found
-  - handler levanta ErroRequisicao      -> 400 Bad Request
-  - handler levanta PacienteNaoEncontrado -> 404 Not Found
-  - handler levanta TransicaoInvalida   -> 409 Conflict
-  - handler levanta excecao inesperada  -> 500 Internal Server Error
+  - POST (exceto /login) sem chave valida   -> 401 Unauthorized   (bonus: autenticacao)
+  - caminho existe e metodo permitido       -> executa o handler
+  - caminho existe, metodo NAO permitido    -> 405 Method Not Allowed (+ header Allow)
+  - caminho nao existe                      -> 404 Not Found
+  - handler levanta ErroRequisicao          -> 400 Bad Request
+  - handler levanta PacienteNaoEncontrado   -> 404 Not Found
+  - handler levanta TransicaoInvalida       -> 409 Conflict
+  - handler levanta excecao inesperada      -> 500 Internal Server Error
 """
 import traceback
 
@@ -21,7 +21,7 @@ from models import PacienteNaoEncontrado, TransicaoInvalida
 # Tabela de rotas: (metodo, padrao do caminho, funcao).
 # Trechos entre chaves, como {id}, sao parametros da URL.
 ROTAS = [
-    ("POST", "/login",                     handlers.login),          # bonus: autenticacao
+    ("POST", "/login",                     handlers.login),
     ("POST", "/pacientes",                 handlers.cadastrar_paciente),
     ("GET",  "/fila",                      handlers.visualizar_fila),
     ("GET",  "/pacientes/{id}",            handlers.consultar_paciente),

@@ -1,19 +1,14 @@
 """
-auth.py - Bonus 2: autenticacao simples por chave de sessao.
-
 Fluxo:
   1) POST /login com {"usuario": "...", "senha": "..."}
   2) Se as credenciais conferem, o servidor gera uma chave aleatoria, guarda
      em memoria e devolve {"chave": "..."}.
   3) O cliente envia essa chave no header  Authorization  de todo POST
      (exceto /login). Sem chave ou com chave desconhecida -> 401.
-
-Concorrencia: este modulo so e usado dentro do roteador, que ja roda sob o
-lock do servidor (server.py), entao o set de chaves nao precisa de lock proprio.
 """
 import secrets
 
-# Credenciais fixas no servidor (o enunciado permite).
+# Credenciais fixas no servidor.
 USUARIO = "admin"
 SENHA = "admin123"
 

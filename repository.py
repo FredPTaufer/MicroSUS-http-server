@@ -1,5 +1,5 @@
 """
-repository.py - Etapa 6: armazenamento em memoria e fila de prioridade.
+Armazenamento em memoria e fila de prioridade.
 
 Estruturas de dados:
   _pacientes : dict {id: Paciente}   -> busca por id em O(1)
@@ -79,5 +79,4 @@ class Repositorio:
         }
 
 
-# Instancia unica, compartilhada por todos os handlers.
 repositorio = Repositorio()

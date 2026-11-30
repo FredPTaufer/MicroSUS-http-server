@@ -1,5 +1,5 @@
 """
-models.py - Etapa 6: o Paciente e a MAQUINA DE ESTADOS.
+O Paciente e a MAQUINA DE ESTADOS.
 
 Toda regra de transicao de estado esta AQUI, dentro da classe Paciente.
 Como os outros modulos so mudam o estado chamando chamar() e finalizar(),
@@ -40,14 +40,14 @@ class Paciente:
 
     # ---------- transicoes de estado ----------
 
-    def chamar(self):
+    def chamar(self): 
         """EM_FILA -> EM_ATENDIMENTO. Qualquer outro estado e invalido."""
         if self.estado == EM_ATENDIMENTO:
-            raise TransicaoInvalida(
-                "Paciente ja esta EM_ATENDIMENTO. Nao e possivel chama-lo novamente.")
+            raise TransicaoInvalida(    
+                "Paciente ja esta EM_ATENDIMENTO. Nao e possivel chama-lo novamente.")  # Erro 409 se nao estiver EM_FILA
         if self.estado == ATENDIDO:
-            raise TransicaoInvalida(
-                "Paciente ja esta ATENDIDO. Nao ha transicao possivel.")
+            raise TransicaoInvalida(    
+                "Paciente ja esta ATENDIDO. Nao ha transicao possivel.")                # Erro 409 se ja estiver ATENDIDO
         self.estado = EM_ATENDIMENTO
 
     def validar_finalizacao(self):
@@ -57,18 +57,17 @@ class Paciente:
         if self.estado == EM_FILA:
             raise TransicaoInvalida(
                 "Paciente esta EM_FILA. Nao e possivel finalizar sem antes "
-                "chamar para atendimento.")
+                "chamar para atendimento.")                                      # Erro 409 se nao estiver EM_ATENDIMENTO
         if self.estado == ATENDIDO:
             raise TransicaoInvalida(
-                "Paciente ja esta ATENDIDO. Nao ha transicao possivel.")
+                "Paciente ja esta ATENDIDO. Nao ha transicao possivel.")         # Erro 409 se ja estiver ATENDIDO
 
     def finalizar(self, prognostico):
-        """EM_ATENDIMENTO -> ATENDIDO. Qualquer outro estado e invalido."""
+        """EM_ATENDIMENTO -> ATENDIDO. Qualquer outro estado e invalido. Erro 409 se nao estiver EM_ATENDIMENTO."""
         self.validar_finalizacao()
         self.prognostico = prognostico
         self.estado = ATENDIDO
 
-    # ---------- representacao ----------
 
     def to_dict(self):
         """Dicionario com os nomes de campo do enunciado (para virar JSON)."""

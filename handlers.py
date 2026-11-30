@@ -1,5 +1,5 @@
 """
-handlers.py - Funcoes que tratam cada rota.
+Funcoes que tratam cada rota.
 
 Aqui ficam as 6 rotas obrigatorias, o login (bonus) e as funcoes de validacao que elas
 compartilham. A regra de negocio (estados e fila) fica em models.py e
@@ -43,7 +43,7 @@ def _buscar_paciente_ou_404(params):
     Levanta PacienteNaoEncontrado (o roteador responde 404) se o id nao for
     um numero ou nao existir."""
     texto = params["id"]
-    if not (texto.isascii() and texto.isdigit()):      # "abc", "-1", "1.5"...
+    if not (texto.isascii() and texto.isdigit()):
         raise PacienteNaoEncontrado(f"Paciente {texto!r} nao existe")
     paciente = repositorio.buscar(int(texto))
     if paciente is None:
@@ -92,13 +92,11 @@ def cadastrar_paciente(req, params):      # POST /pacientes
 
 
 def visualizar_fila(req, params):         # GET /fila
-    # listar_fila() ja devolve somente EM_FILA, na ordem de atendimento.
     return resposta_html(200, html_fila(repositorio.listar_fila()))
 
 
 def consultar_paciente(req, params):      # GET /pacientes/{id}
     paciente = _buscar_paciente_ou_404(params)
-    # to_dict() ja inclui estado e prognostico (null ate ser ATENDIDO).
     return resposta_json(200, paciente.to_dict())
 
 
@@ -112,10 +110,13 @@ def chamar_proximo(req, params):          # POST /chamar
 
 
 def finalizar_atendimento(req, params):   # POST /pacientes/{id}/finalizar
-    # Ordem das verificacoes: 404 (existe?) -> 409 (estado permite?) -> 400 (body ok?)
+    # Ordem das verificacoes: 404 (existe?)
     paciente = _buscar_paciente_ou_404(params)
+    
+    # 409 (estado permite?)
     paciente.validar_finalizacao()
 
+    # 400 (body ok?)
     dados = _ler_json_objeto(req)
     prognostico = _texto_obrigatorio(dados, "prognostico")
 

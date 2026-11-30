@@ -1,5 +1,5 @@
 """
-views.py - Etapa 7: gera o HTML da pagina /fila.
+Gera o HTML da pagina /fila.
 
 Separado dos handlers para manter cada arquivo com uma responsabilidade:
 handlers decidem O QUE responder, views.py decide COMO a pagina e escrita.
@@ -14,7 +14,7 @@ CSS = """
   .sub { color: #555; margin-top: 0; }
   table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   th, td { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid #e3e6ea; }
-  th { background: #1f3a5f; color: #fff; }
+  th { background: #424242; color: #fff; }
   .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 1rem; font-weight: bold; font-size: 0.85rem; }
   .vermelho { background: #d32f2f; color: #fff; }
   .amarelo  { background: #fbc02d; color: #222; }

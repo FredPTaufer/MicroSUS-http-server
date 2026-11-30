@@ -1,4 +1,5 @@
-"""main.py - ponto de entrada do MicroSUS.
+"""
+Ponto de entrada do MicroSUS.
 
 Uso:  python main.py            (porta 8080)
       python main.py 9000       (porta 9000)
