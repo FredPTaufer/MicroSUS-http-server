@@ -22,14 +22,12 @@ class ErroRequisicao(Exception):
     """Dados invalidos enviados pelo cliente. O roteador responde 400."""
 
 
-# ---------- validacao (reaproveitada por varias rotas) ----------
 
 def _ler_json_objeto(req):
     """Converte o body em dict. Levanta ErroRequisicao se nao for um JSON-objeto."""
     if not req.body:
         raise ErroRequisicao("Body vazio: envie um JSON")
     try:
-        # utf-8-sig: aceita UTF-8 com ou sem BOM (o PowerShell 5 costuma pôr BOM).
         dados = json.loads(req.body.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise ErroRequisicao("JSON invalido")
@@ -110,7 +108,7 @@ def chamar_proximo(req, params):          # POST /chamar
 
 
 def finalizar_atendimento(req, params):   # POST /pacientes/{id}/finalizar
-    # Ordem das verificacoes: 404 (existe?)
+    # 404 (existe?)
     paciente = _buscar_paciente_ou_404(params)
     
     # 409 (estado permite?)

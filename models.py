@@ -38,7 +38,6 @@ class Paciente:
         self.hora_chegada = datetime.now().isoformat(timespec="seconds")
         self.prognostico = None                    # so preenchido ao finalizar
 
-    # ---------- transicoes de estado ----------
 
     def chamar(self): 
         """EM_FILA -> EM_ATENDIMENTO. Qualquer outro estado e invalido."""
@@ -70,7 +69,7 @@ class Paciente:
 
 
     def to_dict(self):
-        """Dicionario com os nomes de campo do enunciado (para virar JSON)."""
+        """Dicionario com os nomes de campo (para virar JSON)."""
         return {
             "id": self.id,
             "nome": self.nome,

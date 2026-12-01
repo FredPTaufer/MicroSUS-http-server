@@ -2,10 +2,9 @@
 #  MicroSUS - demonstracao com a extensao REST Client do VS Code
 # ===========================================================================
 #  COMO USAR
-#   1. Em um terminal:  python main.py      (memoria limpa a cada inicio)
-#   2. Clique em "Send Request" acima de cada bloco, NA ORDEM.
-#   3. A resposta aparece ao lado, no proprio VS Code. O titulo de cada bloco
-#      diz o que esperar.
+#   1. Em um terminal:  python main.py
+#   2. Clique em "Send Request" acima de cada bloco, na ordem.
+#   3. A resposta aparece ao lado, no proprio VS Code. O titulo de cada bloco diz o que esperar.
 #   4. Deixe http://localhost:8080/fila aberto no navegador e de F5 a cada passo.
 #
 #

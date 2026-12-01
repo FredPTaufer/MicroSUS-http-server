@@ -43,8 +43,7 @@ def atender_cliente(conexao, endereco):
         # isso) ocupa so a propria thread, nao trava os outros clientes.
         conexao.settimeout(TIMEOUT_CLIENTE)
 
-        # 1) Le e interpreta a requisicao (http_parser.py). Esta parte e
-        #    E/S de rede (pode demorar): fica FORA do lock, em paralelo.
+        # 1) Le e interpreta a requisicao (http_parser.py). Fica FORA do lock, em paralelo.
         try:
             req = ler_requisicao(conexao)
         except socket.timeout:
@@ -91,7 +90,7 @@ def atender_cliente(conexao, endereco):
 
 
 def iniciar_servidor(host=HOST, porta=PORTA):
-    # 1) socket(): cria o "telefone". AF_INET = IPv4, SOCK_STREAM = TCP.
+    # 1) socket(): cria o "telefone que escuta". AF_INET = IPv4, SOCK_STREAM = TCP.
     servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
     # Permite reiniciar o servidor sem esperar o SO liberar a porta.

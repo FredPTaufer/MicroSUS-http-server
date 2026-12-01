@@ -1,21 +1,8 @@
-# Roteiro de apresentação — MicroSUS
-
----
-
-## 0. Antes de começar (2 min antes)
-
-- [ ] Servidor **reiniciado** (memória limpa, IDs começando em 1).
-- [ ] `http://localhost:8080/fila` **aberto no navegador** (numa aba).
-- [ ] Terminal do servidor visível — o log é prova de thread por conexão.
-- [ ] `demo.http` aberto como plano B (blocos já prontos).
-
 ```powershell
 python main.py
 ```
 
 **Fale:** "Servidor HTTP/1.1 construído direto sobre sockets TCP, sem framework, dados em memória."
-
-### Cole estas 4 linhas no PowerShell (uma vez só)
 
 ```powershell
 $h = "http://127.0.0.1:8080"
@@ -28,8 +15,6 @@ function Req($metodo, $rota, $corpo) {
 }
 ```
 
-Agora **toda** a demo é `Req MÉTODO "/rota" '{"json":...}'`. Mostra o status e o corpo, inclusive nos erros.
-
 ---
 
 ## 1. Sistema no ar (30 s) — critério "Visualização no Navegador"
@@ -41,9 +26,7 @@ Req GET "/fila"
 
 **Esperado:** 200; estatísticas zeradas; `/fila` em HTML com "Nenhum paciente na fila".
 
-**Fale:** "O `GET /fila` devolve `Content-Type: text/html`, por isso o navegador renderiza. O HTML é gerado em `views.py`, separado dos handlers."
-
-👉 **Abra o navegador agora** em `/fila`. Não deixe para o fim.
+"O `GET /fila` devolve `Content-Type: text/html`, por isso o navegador renderiza. O HTML é gerado em `views.py`, separado dos handlers."
 
 ---
 
@@ -231,12 +214,12 @@ Enquanto ela existe, rode qualquer `Req` no terminal 1: **responde na hora**.
 
 ### Se preferir o `demo.http` (REST Client do VS Code)
 
-| Blocos (na ordem do arquivo)                          | Mostra                                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Servidor no ar + Fila vazia                           | sistema vazio (estatísticas + fila)                                            |
-| AUTENTICACAO + Chave ERRADA + senha errada + LOGIN    | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
-| 4 cadastros + 4 blocos ERRO                           | cadastros, erros 400 (JSON, prioridade, campo faltando, tipo errado)            |
-| FILA ordenada + Consultar 1 + Consultar 999           | fila ordenada, consulta válida, 404                            |
-| MAQUINA DE ESTADOS até Consultar Maria                | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal   |
-| ESTATISTICAS + Rota inexistente + 3× Método não permitido | estatísticas, 404, 405 (três casos)                                        |
-| Roteiro B (login até Chamar 6)                        | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes)      |
+| Blocos (na ordem do arquivo)                                 | Mostra                                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Servidor no ar + Fila vazia                                  | sistema vazio (estatísticas + fila)                                            |
+| AUTENTICACAO + Chave ERRADA + senha errada + LOGIN           | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
+| 4 cadastros + 4 blocos ERRO                                  | cadastros, erros 400 (JSON, prioridade, campo faltando, tipo errado)            |
+| FILA ordenada + Consultar 1 + Consultar 999                  | fila ordenada, consulta válida, 404                                            |
+| MAQUINA DE ESTADOS até Consultar Maria                      | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal   |
+| ESTATISTICAS + Rota inexistente + 3× Método não permitido | estatísticas, 404, 405 (três casos)                                           |
+| Roteiro B (login até Chamar 6)                              | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes)      |

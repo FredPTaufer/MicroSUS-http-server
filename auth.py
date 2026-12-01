@@ -1,5 +1,4 @@
 """
-Fluxo:
   1) POST /login com {"usuario": "...", "senha": "..."}
   2) Se as credenciais conferem, o servidor gera uma chave aleatoria, guarda
      em memoria e devolve {"chave": "..."}.
@@ -8,11 +7,11 @@ Fluxo:
 """
 import secrets
 
-# Credenciais fixas no servidor.
+# Credenciais fixas no servidor
 USUARIO = "admin"
 SENHA = "admin123"
 
-_chaves_validas = set()     # chaves de sessao emitidas e ainda validas
+_chaves_validas = set()
 
 
 def credenciais_validas(usuario, senha):
