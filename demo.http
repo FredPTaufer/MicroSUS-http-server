@@ -8,46 +8,59 @@
 #      diz o que esperar.
 #   4. Deixe http://localhost:8080/fila aberto no navegador e de F5 a cada passo.
 #
-#  Se o servidor for reiniciado, rode o bloco C4 (login) de novo: as chaves
-#  de sessao ficam em memoria e se perdem.
 #
-#  OPCIONAL - mostrar o multithread (bonus): abra um 2o terminal e rode
-#     python -c "import socket,time; s=socket.create_connection(('127.0.0.1',8080)); time.sleep(20)"
-#  Isso deixa uma conexao ociosa aberta. Enquanto ela existe, envie qualquer
-#  bloco abaixo: a resposta vem na hora, pois cada conexao tem a sua thread.
+# python -c "import socket,time; s=socket.create_connection(('127.0.0.1',8080)); time.sleep(20)"
+# ===========================================================================
+#  ARQUIVOS
+#   http_parser.py   - sintaxe da requisicao HTTP (request line, headers,
+#                      Content-Length, body). Requisicao malformada -> 400.
+#   router.py        - qual rota/metodo responde; autenticacao dos POST;
+#                      converte cada excecao no status certo (400/404/405/409/500).
+#   auth.py          - credenciais do /login e validade da chave de sessao (401/403).
+#   handlers.py      - validacao do body: JSON, campos obrigatorios, tipos e
+#                      prioridade permitida (400). Tambem o 404 de fila vazia.
+#   models.py        - maquina de estados (409) e os pesos das prioridades.
+#   repository.py    - fila de prioridade (heap), busca por id e estatisticas.
+#   views.py         - HTML da pagina /fila.
+#   http_response.py - monta a resposta (status line, headers, Content-Length).
 # ===========================================================================
 
 @host = http://localhost:8080
 
 
-### [B1] Servidor no ar: estatisticas com o sistema vazio | esperado: 200, tudo zero
+### Servidor no ar: estatisticas com o sistema vazio | esperado: 200, tudo zero
+# Verificado em: router.py (tabela ROTAS) -> handlers.estatisticas() -> repository.estatisticas()
 GET {{host}}/estatisticas
 
 
-### [B2] Fila vazia (HTML) - veja tambem no navegador | esperado: 200, "Nenhum paciente na fila"
+### Fila vazia (HTML) - veja tambem no navegador | esperado: 200, "Nenhum paciente na fila"
+# Verificado em: router.py -> handlers.visualizar_fila() -> views.html_fila() / repository.listar_fila()
 GET {{host}}/fila
 
 
-### [C1] AUTENTICACAO: POST sem o header Authorization | esperado: 401 + header WWW-Authenticate
+### AUTENTICACAO: POST sem o header Authorization | esperado: 401 + header WWW-Authenticate
+# Verificado em: router.py (rotear: POST fora do /login) -> auth.extrair_chave() / auth.chave_valida()
 POST {{host}}/pacientes
 Content-Type: application/json
 
 {"nome": "Maria Silva", "sintoma": "dor no peito", "prioridade": "vermelho"}
 
 
-### [C2] POST com chave ERRADA | esperado: 401 "Chave de sessao invalida"
+### POST com chave ERRADA | esperado: 401 "Chave de sessao invalida"
+# Verificado em: auth.chave_valida() -> router.py (401 + WWW-Authenticate)
 POST {{host}}/chamar
 Authorization: chave-errada
 
 
-### [C3] Login com senha errada | esperado: 403 Forbidden
+### Login com senha errada | esperado: 403 Forbidden
+# Verificado em: handlers.login() -> auth.credenciais_validas()
 POST {{host}}/login
 Content-Type: application/json
 
 {"usuario": "admin", "senha": "errada"}
 
-
-### [C4] LOGIN CORRETO (guarda a chave em {{token}}) | esperado: 200 com {"chave": "..."}
+### LOGIN CORRETO (guarda a chave em {{token}}) | esperado: 200 com {"chave": "..."}
+# Verificado em: handlers.login() -> auth.criar_sessao()
 # @name login
 POST {{host}}/login
 Content-Type: application/json
@@ -58,7 +71,9 @@ Content-Type: application/json
 @token = {{login.response.body.$.chave}}
 
 
-### [D1] Cadastrar Ana (verde) -> id 1 | esperado: 201, estado EM_FILA
+### Cadastrar Ana (verde) -> id 1 | esperado: 201, estado EM_FILA
+# Verificado em: handlers.cadastrar_paciente() (_ler_json_objeto/_texto_obrigatorio/prioridade)
+#                -> repository.cadastrar() -> models.Paciente (estado inicial EM_FILA)
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -66,7 +81,8 @@ Content-Type: application/json
 {"nome": "Ana Costa", "sintoma": "tosse leve", "prioridade": "verde"}
 
 
-### [D2] Cadastrar João (amarelo) -> id 2 | esperado: 201
+### Cadastrar João (amarelo) -> id 2 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() -> models.Paciente
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -74,7 +90,8 @@ Content-Type: application/json
 {"nome": "João Pedro", "sintoma": "febre alta", "prioridade": "amarelo"}
 
 
-### [D3] Cadastrar Maria (vermelho) -> id 3 | esperado: 201
+### Cadastrar Maria (vermelho) -> id 3 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() -> models.Paciente
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -82,7 +99,8 @@ Content-Type: application/json
 {"nome": "Maria Silva", "sintoma": "dor no peito", "prioridade": "vermelho"}
 
 
-### [D4] Cadastrar Pedro (verde) -> id 4 | esperado: 201
+### Cadastrar Pedro (verde) -> id 4 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() -> models.Paciente
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -90,7 +108,8 @@ Content-Type: application/json
 {"nome": "Pedro Lima", "sintoma": "enjoo", "prioridade": "verde"}
 
 
-### [D5] ERRO: JSON invalido (falta fechar a chave) | esperado: 400 "JSON invalido"
+### ERRO: JSON invalido (falta fechar a chave) | esperado: 400 "JSON invalido"
+# Verificado em: handlers._ler_json_objeto() (json.loads) -> router.py (ErroRequisicao -> 400)
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -98,7 +117,8 @@ Content-Type: application/json
 {"nome": "Maria", "sintoma": "dor"
 
 
-### [D6] ERRO: prioridade inexistente | esperado: 400 "Prioridade invalida..."
+### ERRO: prioridade inexistente | esperado: 400 "Prioridade invalida..."
+# Verificado em: handlers.cadastrar_paciente() (prioridade in PRIORIDADES, de models.py)
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -106,7 +126,8 @@ Content-Type: application/json
 {"nome": "Maria", "sintoma": "dor", "prioridade": "azul"}
 
 
-### [D6b] ERRO: campo obrigatorio faltando (sem "sintoma") | esperado: 400 "Campo obrigatorio ausente: sintoma"
+### ERRO: campo obrigatorio faltando (sem "sintoma") | esperado: 400 "Campo obrigatorio ausente: sintoma"
+# Verificado em: handlers._texto_obrigatorio() ("Campo obrigatorio ausente")
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -114,7 +135,8 @@ Content-Type: application/json
 {"nome": "Sem Sintoma", "prioridade": "verde"}
 
 
-### [D6c] ERRO: tipo errado (nome numerico) | esperado: 400 "Campo 'nome' deve ser texto (string)"
+### ERRO: tipo errado (nome numerico) | esperado: 400 "Campo 'nome' deve ser texto (string)"
+# Verificado em: handlers._texto_obrigatorio() (isinstance(valor, str))
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -122,19 +144,27 @@ Content-Type: application/json
 {"nome": 123, "sintoma": "dor", "prioridade": "verde"}
 
 
-### [D7] FILA ordenada (abra no navegador) | esperado: 200 HTML, ordem: Maria, João, Ana, Pedro
+### FILA ordenada (abra no navegador) | esperado: 200 HTML, ordem: Maria, João, Ana, Pedro
+# Verificado em: handlers.visualizar_fila() -> views.html_fila()
+#                -> repository.listar_fila() (heap ordenado por models.PESO_PRIORIDADE)
 GET {{host}}/fila
 
 
-### [D8] Consultar o paciente 1 | esperado: 200, EM_FILA, prognostico null
+### Consultar o paciente 1 | esperado: 200, EM_FILA, prognostico null
+# Verificado em: handlers.consultar_paciente() -> handlers._buscar_paciente_ou_404()
+#                -> repository.buscar() -> models.Paciente.to_dict()
 GET {{host}}/pacientes/1
 
 
-### [D9] Consultar paciente inexistente | esperado: 404
+### Consultar paciente inexistente | esperado: 404
+# Verificado em: handlers._buscar_paciente_ou_404() (repositorio.buscar() devolve None)
+#                -> router.py (PacienteNaoEncontrado -> 404)
 GET {{host}}/pacientes/999
 
 
-### [E1] MAQUINA DE ESTADOS: finalizar paciente que esta EM_FILA (Ana) | esperado: 409 "esta EM_FILA..."
+### MAQUINA DE ESTADOS: finalizar paciente que esta EM_FILA (Ana) | esperado: 409 "esta EM_FILA..."
+# Verificado em: handlers.finalizar_atendimento() -> models.Paciente.validar_finalizacao()
+#                -> router.py (TransicaoInvalida -> 409)
 POST {{host}}/pacientes/1/finalizar
 Authorization: {{token}}
 Content-Type: application/json
@@ -142,12 +172,16 @@ Content-Type: application/json
 {"prognostico": "Alta com repouso e retorno em 7 dias"}
 
 
-### [E2] CHAMAR o proximo | esperado: 200, Maria (id 3), estado EM_ATENDIMENTO
+### CHAMAR o proximo | esperado: 200, Maria (id 3), estado EM_ATENDIMENTO
+# Verificado em: handlers.chamar_proximo() -> repository.chamar_proximo() (topo do heap)
+#                -> models.Paciente.chamar() (EM_FILA -> EM_ATENDIMENTO)
 POST {{host}}/chamar
 Authorization: {{token}}
 
 
-### [E3] Chega um NOVO paciente vermelho: Carlos -> id 5 | esperado: 201
+### Chega um NOVO paciente vermelho: Carlos -> id 5 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar()
+#                (peso 0 no heap: o vermelho passa na frente)
 POST {{host}}/pacientes
 Authorization: {{token}}
 Content-Type: application/json
@@ -155,16 +189,20 @@ Content-Type: application/json
 {"nome": "Carlos Souza", "sintoma": "falta de ar", "prioridade": "vermelho"}
 
 
-### [E4] Fila agora (navegador) | esperado: Carlos em 1o, apesar de ter chegado por ultimo
+### Fila agora (navegador) | esperado: Carlos em 1o, apesar de ter chegado por ultimo
+# Verificado em: repository.listar_fila() (sorted do heap) -> views.html_fila()
 GET {{host}}/fila
 
 
-### [E5] CHAMAR de novo | esperado: 200, Carlos (id 5) - o vermelho "furou" a fila
+### CHAMAR de novo | esperado: 200, Carlos (id 5) - o vermelho "furou" a fila
+# Verificado em: repository.chamar_proximo() (heapq.heappop no topo) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{token}}
 
 
-### [E6] ERRO: finalizar Maria com prognostico de tipo errado | esperado: 400 (e Maria continua EM_ATENDIMENTO)
+### ERRO: finalizar Maria com prognostico de tipo errado | esperado: 400 (e Maria continua EM_ATENDIMENTO)
+# Verificado em: handlers.finalizar_atendimento() -> handlers._texto_obrigatorio() (prognostico str)
+#                obs.: models.Paciente.validar_finalizacao() roda ANTES do body (409 tem prioridade)
 POST {{host}}/pacientes/3/finalizar
 Authorization: {{token}}
 Content-Type: application/json
@@ -172,7 +210,9 @@ Content-Type: application/json
 {"prognostico": 123}
 
 
-### [E7] FINALIZAR Maria | esperado: 200, estado ATENDIDO, com prognostico
+### FINALIZAR Maria | esperado: 200, estado ATENDIDO, com prognostico
+# Verificado em: handlers.finalizar_atendimento() -> repository.finalizar()
+#                -> models.Paciente.finalizar() (EM_ATENDIMENTO -> ATENDIDO)
 POST {{host}}/pacientes/3/finalizar
 Authorization: {{token}}
 Content-Type: application/json
@@ -180,7 +220,8 @@ Content-Type: application/json
 {"prognostico": "Alta com repouso e retorno em 7 dias"}
 
 
-### [E8] Finalizar Maria DE NOVO (ATENDIDO e terminal) | esperado: 409 "ja esta ATENDIDO..."
+### Finalizar Maria DE NOVO (ATENDIDO e terminal) | esperado: 409 "ja esta ATENDIDO..."
+# Verificado em: models.Paciente.validar_finalizacao() (estado ATENDIDO) -> router.py (409)
 POST {{host}}/pacientes/3/finalizar
 Authorization: {{token}}
 Content-Type: application/json
@@ -188,28 +229,34 @@ Content-Type: application/json
 {"prognostico": "Tentando sobrescrever"}
 
 
-### [E9] Consultar Maria | esperado: 200, ATENDIDO, prognostico original preservado
+### Consultar Maria | esperado: 200, ATENDIDO, prognostico original preservado
+# Verificado em: handlers.consultar_paciente() -> repository.buscar() -> models.Paciente.to_dict()
 GET {{host}}/pacientes/3
 
 
-### [F1] ESTATISTICAS | esperado: total 5 | EM_FILA 3, EM_ATENDIMENTO 1, ATENDIDO 1 | vermelho 2, amarelo 1, verde 2
+### ESTATISTICAS | esperado: total 5 | EM_FILA 3, EM_ATENDIMENTO 1, ATENDIDO 1 | vermelho 2, amarelo 1, verde 2
+# Verificado em: handlers.estatisticas() -> repository.estatisticas()
 GET {{host}}/estatisticas
 
 
-### [F2] Rota inexistente | esperado: 404
+### Rota inexistente | esperado: 404
+# Verificado em: router.py (rotear: nenhuma rota da tabela ROTAS casa com o caminho)
 GET {{host}}/xyz
 
 
-### [F3] Metodo nao permitido: GET em /pacientes | esperado: 405, header Allow: POST
+### Metodo nao permitido: GET em /pacientes | esperado: 405, header Allow: POST
+# Verificado em: router.py (rotear: caminho existe, metodo diferente -> 405 + header Allow)
 GET {{host}}/pacientes
 
 
-### [F4] Metodo nao permitido: POST em /fila | esperado: 405, header Allow: GET
+### Metodo nao permitido: POST em /fila | esperado: 405, header Allow: GET
+# Verificado em: router.py (rotear: 405; a autenticacao so roda quando o metodo casa)
 POST {{host}}/fila
 Authorization: {{token}}
 
 
-### [F5] Metodo nao permitido: DELETE em /pacientes/1 | esperado: 405, header Allow: GET
+### Metodo nao permitido: DELETE em /pacientes/1 | esperado: 405, header Allow: GET
+# Verificado em: router.py (rotear: caminho existe, metodo diferente -> 405 + header Allow)
 DELETE {{host}}/pacientes/1
 
 
@@ -221,7 +268,8 @@ DELETE {{host}}/pacientes/1
 #  do roteiro principal sem reiniciar, os ids e a fila serao outros.
 # ===========================================================================
 
-### [G1] Login do roteiro B | esperado: 200 com {"chave": "..."}
+### Login do roteiro B | esperado: 200 com {"chave": "..."}
+# Verificado em: handlers.login() -> auth.criar_sessao()
 # @name loginB
 POST {{host}}/login
 Content-Type: application/json
@@ -232,12 +280,14 @@ Content-Type: application/json
 @tokenB = {{loginB.response.body.$.chave}}
 
 
-### [G2] Fila vazia: chamar sem ninguem | esperado: 404
+### Fila vazia: chamar sem ninguem | esperado: 404
+# Verificado em: repository.chamar_proximo() (heap vazia -> None) -> handlers.chamar_proximo() (404)
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G3] Cadastrar verde1 -> id 1 | esperado: 201
+### Cadastrar verde1 -> id 1 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() (peso 2 no heap)
 POST {{host}}/pacientes
 Authorization: {{tokenB}}
 Content-Type: application/json
@@ -245,7 +295,8 @@ Content-Type: application/json
 {"nome": "verde1", "sintoma": "s", "prioridade": "verde"}
 
 
-### [G4] Cadastrar amarelo1 -> id 2 | esperado: 201
+### Cadastrar amarelo1 -> id 2 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() (peso 1 no heap)
 POST {{host}}/pacientes
 Authorization: {{tokenB}}
 Content-Type: application/json
@@ -253,7 +304,8 @@ Content-Type: application/json
 {"nome": "amarelo1", "sintoma": "s", "prioridade": "amarelo"}
 
 
-### [G5] Cadastrar vermelho1 -> id 3 | esperado: 201
+### Cadastrar vermelho1 -> id 3 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() (peso 0 no heap)
 POST {{host}}/pacientes
 Authorization: {{tokenB}}
 Content-Type: application/json
@@ -261,7 +313,8 @@ Content-Type: application/json
 {"nome": "vermelho1", "sintoma": "s", "prioridade": "vermelho"}
 
 
-### [G6] Cadastrar vermelho2 -> id 4 | esperado: 201
+### Cadastrar vermelho2 -> id 4 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() (peso 0 + id maior)
 POST {{host}}/pacientes
 Authorization: {{tokenB}}
 Content-Type: application/json
@@ -269,7 +322,8 @@ Content-Type: application/json
 {"nome": "vermelho2", "sintoma": "s", "prioridade": "vermelho"}
 
 
-### [G7] Cadastrar amarelo2 -> id 5 | esperado: 201
+### Cadastrar amarelo2 -> id 5 | esperado: 201
+# Verificado em: handlers.cadastrar_paciente() -> repository.cadastrar() (peso 1 + id maior)
 POST {{host}}/pacientes
 Authorization: {{tokenB}}
 Content-Type: application/json
@@ -277,35 +331,42 @@ Content-Type: application/json
 {"nome": "amarelo2", "sintoma": "s", "prioridade": "amarelo"}
 
 
-### [G8] Fila ordenada | esperado: vermelho1, vermelho2, amarelo1, amarelo2, verde1
+### Fila ordenada | esperado: vermelho1, vermelho2, amarelo1, amarelo2, verde1
+# Verificado em: repository.listar_fila() (sorted do heap: peso, depois id = FIFO) -> views.html_fila()
 GET {{host}}/fila
 
 
-### [G9] Chamar 1 | esperado: vermelho1 (id 3)
+### Chamar 1 | esperado: vermelho1 (id 3)
+# Verificado em: repository.chamar_proximo() (topo do heap) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G10] Chamar 2 | esperado: vermelho2 (id 4)
+### Chamar 2 | esperado: vermelho2 (id 4)
+# Verificado em: repository.chamar_proximo() (topo do heap) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G11] Chamar 3 | esperado: amarelo1 (id 2)
+### Chamar 3 | esperado: amarelo1 (id 2)
+# Verificado em: repository.chamar_proximo() (topo do heap) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G12] Chamar 4 | esperado: amarelo2 (id 5)
+### Chamar 4 | esperado: amarelo2 (id 5)
+# Verificado em: repository.chamar_proximo() (topo do heap) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G13] Chamar 5 | esperado: verde1 (id 1)
+### Chamar 5 | esperado: verde1 (id 1)
+# Verificado em: repository.chamar_proximo() (topo do heap) -> models.Paciente.chamar()
 POST {{host}}/chamar
 Authorization: {{tokenB}}
 
 
-### [G14] Chamar 6 | esperado: 404 fila vazia
+### Chamar 6 | esperado: 404 fila vazia
+# Verificado em: repository.chamar_proximo() (heap vazia -> None) -> handlers.chamar_proximo() (404)
 POST {{host}}/chamar
 Authorization: {{tokenB}}

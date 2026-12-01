@@ -231,11 +231,12 @@ Enquanto ela existe, rode qualquer `Req` no terminal 1: **responde na hora**.
 
 ### Se preferir o `demo.http` (REST Client do VS Code)
 
-| Bloco   | Mostra                                                                          |
-| ------- | ------------------------------------------------------------------------------- |
-| B1, B2  | sistema vazio (estatísticas + fila)                                            |
-| C1–C4  | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
-| D1–D9  | 4 cadastros, erros 400, fila ordenada, consulta, 404                            |
-| E1–E9  | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal   |
-| F1–F5  | estatísticas, 404, 405 (três casos)                                           |
-| G1–G14 | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes)      |
+| Blocos (na ordem do arquivo)                          | Mostra                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Servidor no ar + Fila vazia                           | sistema vazio (estatísticas + fila)                                            |
+| AUTENTICACAO + Chave ERRADA + senha errada + LOGIN    | 401 sem chave, 401 chave errada, 403 senha errada, login (guarda `{{token}}`) |
+| 4 cadastros + 4 blocos ERRO                           | cadastros, erros 400 (JSON, prioridade, campo faltando, tipo errado)            |
+| FILA ordenada + Consultar 1 + Consultar 999           | fila ordenada, consulta válida, 404                            |
+| MAQUINA DE ESTADOS até Consultar Maria                | 409 finalizar EM_FILA, chamar, vermelho furando fila, finalizar, 409 terminal   |
+| ESTATISTICAS + Rota inexistente + 3× Método não permitido | estatísticas, 404, 405 (três casos)                                        |
+| Roteiro B (login até Chamar 6)                        | **Roteiro B**: FIFO puro com fila limpa (reiniciar o servidor antes)      |

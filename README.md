@@ -37,7 +37,7 @@ POST /login   {"usuario": "admin", "senha": "admin123"}   ->   {"chave": "..."}
 ```
 
 Depois, envie a chave em cada POST: `Authorization: <chave>` (ou `Authorization: Bearer <chave>`).
-No `demo.http`, o bloco **C4** faz o login e guarda a chave automaticamente.
+No `demo.http`, o bloco **LOGIN CORRETO** faz o login e guarda a chave automaticamente.
 As chaves ficam em memória: se o servidor for reiniciado, faça o login de novo.
 Os `GET` não exigem chave.
 
