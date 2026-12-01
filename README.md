@@ -43,15 +43,15 @@ Os `GET` não exigem chave.
 
 ## Rotas
 
-| Método | Rota | Descrição | Resposta | Autenticação |
-|---|---|---|---|---|
-| POST | `/login` | Obtém a chave de sessão (bônus) | JSON | não |
-| POST | `/pacientes` | Cadastra paciente (→ `EM_FILA`) | JSON | sim |
-| GET | `/fila` | Fila ordenada por prioridade e chegada | **HTML** | não |
-| GET | `/pacientes/{id}` | Consulta um paciente | JSON | não |
-| POST | `/chamar` | Chama o próximo (→ `EM_ATENDIMENTO`) | JSON | sim |
-| POST | `/pacientes/{id}/finalizar` | Finaliza (→ `ATENDIDO`) | JSON | sim |
-| GET | `/estatisticas` | Contagens por estado e prioridade | JSON | não |
+| Método | Rota                          | Descrição                              | Resposta       | Autenticação |
+| ------- | ----------------------------- | ---------------------------------------- | -------------- | -------------- |
+| POST    | `/login`                    | Obtém a chave de sessão (bônus)       | JSON           | não           |
+| POST    | `/pacientes`                | Cadastra paciente (→ `EM_FILA`)       | JSON           | sim            |
+| GET     | `/fila`                     | Fila ordenada por prioridade e chegada   | **HTML** | não           |
+| GET     | `/pacientes/{id}`           | Consulta um paciente                     | JSON           | não           |
+| POST    | `/chamar`                   | Chama o próximo (→ `EM_ATENDIMENTO`) | JSON           | sim            |
+| POST    | `/pacientes/{id}/finalizar` | Finaliza (→ `ATENDIDO`)               | JSON           | sim            |
+| GET     | `/estatisticas`             | Contagens por estado e prioridade        | JSON           | não           |
 
 Máquina de estados: `EM_FILA → EM_ATENDIMENTO → ATENDIDO` (terminal).
 Ordem da fila: vermelho > amarelo > verde; FIFO dentro de cada prioridade.
@@ -71,6 +71,3 @@ views.py           HTML da página /fila
 auth.py            login e chaves de sessão (bônus)
 demo.http          roteiro de demonstração (REST Client do VS Code)
 ```
-
-> Dica (Windows): se a primeira requisição demorar ~2 s, use `127.0.0.1` em vez de `localhost`
-> (o `localhost` tenta primeiro IPv6, e o servidor escuta em IPv4).
